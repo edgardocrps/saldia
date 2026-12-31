@@ -1,5 +1,5 @@
 // Guarda la app para abrirla sin conexión y recibe comprobantes compartidos
-const V='saldia-87af51a94c',BASE=['./','index.html','manifest.webmanifest','icons/192.png','f/figtree-latin-400-normal.woff2','f/figtree-latin-600-normal.woff2','f/sora-latin-700-normal.woff2'],LEC='saldia-lector';
+const V='saldia-229083b973',BASE=['./','index.html','manifest.webmanifest','icons/192.png','f/figtree-latin-400-normal.woff2','f/figtree-latin-600-normal.woff2','f/sora-latin-700-normal.woff2'],LEC='saldia-lector';
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // en el mismo dominio puede haber otras apps: solo se borran las copias viejas de esta
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('saldia-')&&x!==V&&x!==LEC&&x!=='saldia-compartido').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
