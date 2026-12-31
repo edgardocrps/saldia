@@ -96,7 +96,7 @@ main{max-width:640px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 1
   <div id="hab" class="card" style="display:grid;gap:10px" hidden></div>
   <div id="hcob" class="card" style="display:grid;gap:10px" hidden></div>
   <div id="hrev" class="card" style="display:grid;gap:10px" hidden></div>
-  <div id="hero"><div id="pic" aria-hidden="true"></div><div style="position:relative"><p class="soft" id="tlbs">Total en bolívares</p><button class="ic" id="bojo" style="position:absolute;right:-6px;top:-14px;background:none;color:var(--soft)"></button><p id="total" class="num"></p><div id="wtus" style="margin-top:8px"><p class="soft">Total en dólares</p><p id="totalusd" class="num"></p><p id="tdet" class="soft"></p></div><p id="totaltc" class="soft" style="color:var(--red)" hidden></p></div></div>
+  <div id="hero"><div id="pic" aria-hidden="true"></div><div style="position:relative"><p class="soft" id="tlbs">Total en bolívares</p><button class="ic" id="bojo" style="position:absolute;right:-6px;top:-14px;background:none;color:var(--soft)"></button><p id="total" class="num"></p><p id="tcv" class="soft"></p><div id="wtus" style="margin-top:8px"><p class="soft">Total en dólares</p><p id="totalusd" class="num"></p><p id="tdet" class="soft"></p></div><p id="totaltc" class="soft" style="color:var(--red)" hidden></p></div></div>
   <div id="hlib" class="card" style="display:grid;gap:4px" hidden></div>
   <div id="rapid"><button id="rcalc"></button><button id="bspl"></button><button id="rlista"></button><button id="rpag" data-tab="pagos"></button></div>
   <div id="favs" role="group" aria-label="Gastos de un toque"></div>
@@ -838,7 +838,7 @@ function rInicio(){
   $('ini').textContent=(nm[0]||'$').toUpperCase();$('saludo').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+(nm?', '+nm:'');$('hoyf').textContent=cap(day(today(),{weekday:'long',day:'numeric',month:'long'}));
   rTasas();drawWallet(bs<=0?0:bs/(bs+x.T.g.w));$('tlbs').hidden=$('total').hidden=!hv;$('wtus').hidden=!hd;$('wtus').style.marginTop=hv?'8px':0;if(shownTotal!==ves)count($('total'),ves,30);else fit($('total'),money(ves,'VES'),30);
   const dt=cards().reduce((t,a)=>t+(enBs(deuda(a),a.cur)||0),0);$('totaltc').hidden=!(dt>0);$('totaltc').textContent='Aparte, debes '+money(L.r2(dt),'VES')+' en tarjetas';
-  fit($('totalusd'),money(usd,'USD'),30);$('tdet').innerHTML=A.length>1?A.map(({a,v})=>`${esc(a.name)}: ${money(v,a.cur)}`).join('<br>'):'';
+  const rb=R('USD'),ru=R('USDT');$('tcv').hidden=!hv||!ves;$('tcv').innerHTML=[rb&&money(L.r2(ves/rb),'USD')+' a BCV',ru&&money(L.r2(ves/ru),'USDT')].filter(Boolean).join('<br>');fit($('totalusd'),money(usd,'USD'),30);$('tdet').innerHTML=A.length>1?A.map(({a,v})=>`${esc(a.name)}: ${money(v,a.cur)}`).join('<br>'):'';
   const pr=pend().filter(z=>daysTo(z.date)<=7).slice(0,3);$('hpend').hidden=!pr.length;$('hplist').innerHTML=pr.map(pgRow).join('');askPay($('hcob'));abHome();rRev();rLibre();rTopes();rFavs();
   $('hm').textContent=cap(day(mo+'-01',{month:'long'}));bars('hdays',x.D,mo);$('hio').innerHTML=ioBox(x.T);
   const l=[...movs].sort(newest),d=l[0]?.date,g=l.filter(m=>m.date===d);const td={};for(const m of g){const s=m.tipo==='ingreso'?m.amt:m.tipo==='gasto'?-m.amt-(m.fee||0):-(m.fee||0),c=(acc(m.acc)?.cur||'VES')==='VES'?'VES':'USD';if(s)td[c]=(td[c]||0)+s}
