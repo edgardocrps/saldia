@@ -71,4 +71,24 @@ it('productos de una factura', () => {
 })
 it('mismo producto con otra letra, pero no con otro tamaño', () => { const p = L.prod; assert.ok(L.igual(p('HARINA PAN 1KG'), p('Harlna Pan 1kg'))); assert.ok(!L.igual(p('Harina Pan 1kg'), p('Harina Pan 2kg'))); assert.ok(!L.igual(p('Queso blanco'), p('Queso amarillo'))) })
 it('dos pagos iguales a distinta hora no son repetidos', () => { const a = { ...pago, ref: '', hora: '08:15' }, b = { ...a, id: 'z' }; assert.ok(L.dup(b, [a])); assert.ok(!L.dup({ ...b, hora: '19:00' }, [a])); assert.ok(L.dup({ ...b, hora: '19:00', ha: 1 }, [a])) })
+// listas de movimientos, con formas inventadas parecidas a las de los bancos
+const HOY = '2026-12-30', corto = t => L.lista(t, HOY).map(x => `${x.d.slice(5)} ${x.s}${x.a}${x.c === 'USDT' ? 'U' : ''} ${x.t}${x.r ? ' #' + x.r : ''}`)
+const TABLA = 'Estado de cuenta desde 01/12/2026 hasta 30/12/2026\nFecha Referencia Descripción Débito Crédito Saldo\n28/12/2026 005123456 PAGO MOVIL 04141234567 1.250,00 0,00 50.750,00\n28/12/2026 005123457 COMISION PAGO MOVIL 3,75 0,00 50.746,25\n29/12/2026 88123456 ABONO NOMINA 0,00 20.000,00 70.746,25\nTotal 1.253,75 20.000,00'
+it('estado de cuenta en columnas', () => assert.deepEqual(corto(TABLA), ['12-28 -1250 Pago movil #005123456', '12-28 -3.75 Comision pago movil #005123457', '12-29 +20000 Abono nomina #88123456']))
+it('saldo de cada renglón dice si entró o salió', () => assert.deepEqual(corto('28/12/2026 TRANSFERENCIA PEDRO 1.000,00 9.000,00\n29/12/2026 TRANSFERENCIA LUIS 500,00 9.500,00\n30/12/2026 TRANSFERENCIA ANA 200,00 9.300,00'), ['12-28 1000 Transferencia pedro', '12-29 +500 Transferencia luis', '12-30 -200 Transferencia ana']))
+it('app con la fecha como título', () => assert.deepEqual(corto('10:22\nMovimientos\nSaldo disponible Bs. 50.000,00\nHoy\nPago móvil enviado  -Bs. 1.250,00\nRef. 123456789\nCompra punto de venta  -Bs. 890,50\nRef. 123456790\nAyer\nPago móvil recibido  +Bs. 300,00\nRef. 123456700\n25 dic\nFARMACIA LA SALUD  -Bs. 77,00'),
+  ['12-30 -1250 Pago móvil enviado #123456789', '12-30 -890.5 Compra punto de venta #123456790', '12-29 +300 Pago móvil recibido #123456700', '12-25 -77 Farmacia la salud']))
+it('app con la fecha debajo', () => assert.deepEqual(corto('PAGO MOVIL A 0416-1112233  - 1.250,00\n30/12/2026 09:41  Saldo 5.000,00\nTRANSF JUAN  300,00\n29/12/2026 08:15  Saldo 6.250,00\nCOMISION  -3,75\n28/12/2026 07:00  Saldo 5.950,00'), ['12-30 -1250 Pago movil a', '12-29 +300 Transf juan', '12-28 -3.75 Comision']))
+it('fecha y nombre arriba, monto abajo', () => assert.deepEqual(corto('30/12/2026 SUPERMERCADO EL SOL\nRef 445566  -1.450,00\n29/12/2026 PANADERIA\nRef 445567  -120,00\n28/12/2026 DEPOSITO\nRef 445568  +900,00'), ['12-30 -1450 Supermercado el sol #445566', '12-29 -120 Panaderia #445567', '12-28 +900 Deposito #445568']))
+it('historial de Binance', () => assert.deepEqual(corto('Enviado  -12.5 USDT\n2026-12-30 11:20:05\nRecibido  +30 USDT\n2026-12-29 08:00:00\nRetiro  -25 USDT\n2026-12-28 09:15:22'), ['12-30 -12.5U Enviado', '12-29 +30U Recibido', '12-28 -25U Retiro']))
+it('fecha sin año: el diciembre pasado, no el que viene', () => { assert.equal(L.dia('31 dic', '2027-01-05'), '2026-12-31'); assert.equal(L.dia('05/01', '2027-01-05'), '2027-01-05') })
+it('distingue una lista de un comprobante o una factura', () => { assert.ok(L.esLista(TABLA, HOY)); for (const t of [BDV, MER, TES, FISCAL]) assert.ok(!L.esLista(t, HOY)) })
+it('capturas seguidas no duplican lo repetido', () => { const a = L.lista('30/12/2026 PAN -80,00\n30/12/2026 PAN -80,00\n29/12/2026 CAFE -50,00', HOY), b = L.lista('29/12/2026 CAFE -50,00\n28/12/2026 GAS -20,00', HOY); assert.equal(L.une([a, b]).length, 4) })
+it('compara la lista con lo anotado, uno con uno', () => {
+  const l = L.lista(TABLA, HOY), m = (id, tipo, amt, date, x = {}) => ({ id, tipo, amt, date, acc: 'bdv', ref: '', fee: 0, ...x }), c = ms => L.cotejar(l, ms, 'bdv').map(x => x?.id || null)
+  assert.deepEqual(c([m('a', 'gasto', 1250, '2026-12-28', { fee: 3.75 })]), ['a', 'a', null])
+  assert.deepEqual(c([m('a', 'gasto', 20000, '2026-12-29')]), [null, null, null])
+  assert.deepEqual(c([m('t', 'transferencia', 70, '2026-12-28', { acc: 'binance', acc2: 'bdv', amt2: 20000 })]), [null, null, 't'])
+  const dos = L.lista('30/12/2026 PAN -80,00\n30/12/2026 PAN -80,00', HOY); assert.deepEqual(L.cotejar(dos, [m('p', 'gasto', 80, '2026-12-30')], 'bdv').map(x => x?.id || null), ['p', null])
+})
 console.log(`${n - mal} de ${n} pruebas pasaron`); process.exit(mal ? 1 : 0)
