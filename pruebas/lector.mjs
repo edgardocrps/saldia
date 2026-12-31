@@ -96,4 +96,12 @@ it('qué comprobantes cobran comisión', () => {
   const v = t => { const r = lee(t); return L.conCom(r, cfg.accs.find(a => a.id === r.acc)) }, TR = b => `BNC\nTransferencia exitosa\nMonto: Bs. 5.000,00\nFecha: 28/12/2026\nReferencia: 123456789\nBanco destino: ${b}`
   assert.deepEqual([v(BDV), v(TR('0134 - BANESCO')), v(TR('BNC')), v(TR('BNC') + '\nComisión: Bs. 9,00'), v(BDV.replace('operación', 'pago a comercio')), v('Compra en punto de venta\nBanesco\nMonto: Bs. 500,00\nFecha: 28/12/2026')], ['movil', 'otros', '', '', '', ''])
 })
+const CAS = 'Tus pagos\nENE\n2 cuotas\n(O) Total a pagar este mes $34.02 v\n14 de enero\nTienda La Prueba\nC.A. $17.01 >\nCuota 1 de 2 Sumas 34\n28 de enero\nTienda La Prueba\nC.A. $17.01 >\nCuota 2 de 2 Sumas 34\nInicio Comprar QR Pagos Perfil'
+it('cuotas de Cashea', () => {
+  const v = (t, h = '2026-12-31') => L.cuotas(t, h).map(g => `${g.who} ${g.n}: ` + g.q.map(q => `${q.i} ${q.date} ${q.amt}`).join(', '))
+  assert.deepEqual(v(CAS), ['Tienda La Prueba C.A. 2: 1 2027-01-14 17.01, 2 2027-01-28 17.01'])
+  assert.deepEqual(v('14 de enero\nZapatos Uno\nCuota 2 de 3\n$20.00\nFarmacia Dos $5.50\nCuota 1 de 3\n28 de enero\nZapatos Uno $20.00\nCuota 3 de 3'), ['Zapatos Uno 3: 2 2027-01-14 20, 3 2027-01-28 20', 'Farmacia Dos 3: 1 2027-01-14 5.5'])
+  assert.deepEqual(v('14 de enero\nTienda $10.00\nCuota 1 de 2\nTienda $10.00\nCuota 1 de 2\n28 de enero\nTienda $10.00\nCuota 2 de 2\nTienda $10.00\nCuota 2 de 2'), ['Tienda 2: 1 2027-01-14 10, 2 2027-01-28 10', 'Tienda 2: 1 2027-01-14 10, 2 2027-01-28 10'])
+  for (const t of [BDV, MER, TES, FISCAL, TABLA, 'Pago exitoso\n14 de enero\nCashea $17.01\nCuota 1 de 2']) assert.deepEqual(v(t), [])
+})
 console.log(`${n - mal} de ${n} pruebas pasaron`); process.exit(mal ? 1 : 0)
