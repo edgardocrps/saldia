@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';script-src 'none';object-src 'none';base-uri 'none'">
+<title>Política de privacidad de Saldia</title>
+<link rel="icon" href="icons/192.png">
+<style>
+@font-face{font-family:Figtree;src:url(f/figtree-latin-400-normal.woff2);font-weight:400 500}
+@font-face{font-family:Figtree;src:url(f/figtree-latin-600-normal.woff2);font-weight:600 800}
+@font-face{font-family:Sora;src:url(f/sora-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:#e9efe8;--ink:#14201a;--soft:#53605a;--green:#0a6d3b}
+@media(prefers-color-scheme:dark){:root{--bg:#0b120e;--ink:#eef4ef;--soft:#a6b4ab;--green:#66d698}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,sans-serif}
+main{max-width:66ch;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 20px 60px}
+h1{font:700 30px/1.2 Sora,sans-serif;margin:28px 0 6px}h2{font:600 20px/1.3 Figtree,sans-serif;margin:32px 0 6px}
+p,ul{margin:8px 0}li{margin:6px 0}a{color:var(--green)}.s{color:var(--soft)}
+</style>
+</head>
+<body><main>
+<a href="./">Volver a Saldia</a>
+<h1>Política de privacidad</h1>
+<p class="s">Aplicación web Saldia. Última actualización: 30 de diciembre de 2026.</p>
+<p>Saldia sirve para llevar tus gastos, ingresos y saldos. No tiene un servidor propio: quien la desarrolla no recibe ni puede ver tus datos.</p>
+
+<h2>Qué datos guarda y dónde</h2>
+<p>Lo que anotas (nombre, teléfonos, cuentas, saldos y movimientos) se guarda solo en tu dispositivo. Las fotos de comprobantes y facturas se leen en el dispositivo, no se envían y no se conservan.</p>
+
+<h2>Google Drive, si decides usarlo</h2>
+<p>Conectar tu cuenta de Google es opcional. Si lo haces, Saldia:</p>
+<ul>
+<li>Guarda en tu Drive el archivo <b>respaldo-saldia.json</b>, con tus datos de Saldia, y lo lee para recuperarlos. El permiso que pide solo le deja ver los archivos que la app crea o abre, no el resto de tu Drive.</li>
+<li>Lee tu correo para mostrarte qué cuenta está conectada.</li>
+<li>Guarda en tu dispositivo ese correo y el permiso temporal de Google, que dura cerca de una hora. Nunca ve tu contraseña.</li>
+</ul>
+<p>El archivo va directamente de tu dispositivo a tu Drive. Los datos obtenidos de Google se usan solo para el respaldo: no se venden, no se comparten con terceros y no se usan para publicidad. El uso y la transferencia de la información recibida de las API de Google cumplen la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Datos del Usuario de los Servicios de las API de Google</a>, incluidos los requisitos de uso limitado.</p>
+
+<h2>Otros servicios</h2>
+<p>Para mostrar las tasas, la app consulta DolarApi, BCV Today y CriptoYa. La página está alojada en GitHub Pages. Como en cualquier visita a internet, esos servicios pueden ver tu dirección IP, pero Saldia no les envía tus movimientos. No hay publicidad ni herramientas de seguimiento.</p>
+
+<h2>Cómo borrar tus datos</h2>
+<ul>
+<li><b>En el dispositivo:</b> borra los datos del sitio o desinstala la app eligiendo borrar también sus datos.</li>
+<li><b>En Drive:</b> borra el archivo respaldo-saldia.json y vacía la papelera.</li>
+<li><b>El permiso de Google:</b> quítalo en <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+</ul>
+
+<h2>Contacto y cambios</h2>
+<p>Puedes escribir en la <a href="https://github.com/edgardocrps/saldia/issues">página del proyecto en GitHub</a>. Es pública, así que no pongas datos personales. Si esta política cambia, la nueva versión se publica aquí con su fecha.</p>
+</main></body></html>
