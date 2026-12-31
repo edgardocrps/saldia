@@ -91,4 +91,9 @@ it('compara la lista con lo anotado, uno con uno', () => {
   assert.deepEqual(c([m('t', 'transferencia', 70, '2026-12-28', { acc: 'binance', acc2: 'bdv', amt2: 20000 })]), [null, null, 't'])
   const dos = L.lista('30/12/2026 PAN -80,00\n30/12/2026 PAN -80,00', HOY); assert.deepEqual(L.cotejar(dos, [m('p', 'gasto', 80, '2026-12-30')], 'bdv').map(x => x?.id || null), ['p', null])
 })
+it('comisión del BCV: 0,30 % con mínimo', () => { const c = L.comi; assert.deepEqual([c(21557.74, '2026-12-31'), c(1250, '2026-12-31'), c(4666.67, '2026-12-31'), c(5000, '2026-12-31'), c(1250, '2026-08-01'), c(100, '2026-08-01'), c(1000, '2026-12-31', { p: 1, m: 5 })], [64.67, 14, 14, 15, 3.75, 2, 10]) })
+it('qué comprobantes cobran comisión', () => {
+  const v = t => { const r = lee(t); return L.conCom(r, cfg.accs.find(a => a.id === r.acc)) }, TR = b => `BNC\nTransferencia exitosa\nMonto: Bs. 5.000,00\nFecha: 28/12/2026\nReferencia: 123456789\nBanco destino: ${b}`
+  assert.deepEqual([v(BDV), v(TR('0134 - BANESCO')), v(TR('BNC')), v(TR('BNC') + '\nComisión: Bs. 9,00'), v(BDV.replace('operación', 'pago a comercio')), v('Compra en punto de venta\nBanesco\nMonto: Bs. 500,00\nFecha: 28/12/2026')], ['movil', 'otros', '', '', '', ''])
+})
 console.log(`${n - mal} de ${n} pruebas pasaron`); process.exit(mal ? 1 : 0)

@@ -12,6 +12,7 @@ App web para llevar gastos, ingresos y saldos en bolívares, dólares y USDT. In
 
 ## Comparar con el banco
 
+- **Comisión de pago móvil:** se suma sola al leer un comprobante de pago móvil o de transferencia a otro banco (0,30 %, mínimo Bs 14, según la tarifa del BCV). Se puede cambiar en Mis datos.
 - **Lista de movimientos:** se sube una captura de los movimientos del banco, o se pega el texto del estado de cuenta. Saldia muestra cuáles faltan y los anota juntos.
 - **Saldos:** cada semana propone comparar el saldo de cada cuenta. Si no coincide, busca repetidos, pagos pendientes y comisiones.
 

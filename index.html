@@ -247,8 +247,10 @@ details summary{cursor:pointer;min-height:46px;display:flex;align-items:center;c
     <label><input type="radio" name="tipo" id="tingreso" value="ingreso"><span data-i="ingreso">Entró</span></label>
     <label><input type="radio" name="tipo" id="ttrans" value="transferencia"><span data-i="trans">Entre mis cuentas</span></label></fieldset>
   <label class="big"><span id="lmonto">Monto</span><input id="rmonto" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+  <p id="lfee" class="soft" style="text-align:center;margin-top:-8px" aria-live="polite" hidden></p>
   <div id="wcat"><h3 id="cattl"></h3><input id="rcat" type="hidden"><div id="cgrid" class="cgrid"></div></div>
   <div class="two"><label><span id="lacc">Cuenta</span><select id="racc"></select></label><label id="wacc2"><span>Hacia</span><select id="racc2"></select></label><label id="wfecha">Fecha<input id="rfecha" type="date"></label></div>
+  <label class="chk" id="wcom"><input id="rcom" type="checkbox"><span>Fue pago móvil o transferencia a otro banco. Sumar la comisión.</span></label>
   <label id="wmonto2"><span id="lmonto2">Monto que llegó</span><input id="rmonto2" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
   <label id="wlink"><span>¿Es el pago de algo pendiente?</span><select id="rlink"></select></label>
   <div class="two"><label><span id="lquien">A quién</span><input id="rquien" autocomplete="off"></label><label>Concepto<input id="rconc" autocomplete="off"></label></div>
@@ -304,6 +306,7 @@ details summary{cursor:pointer;min-height:46px;display:flex;align-items:center;c
   <label class="chk"><input id="sfoto" type="checkbox"><span>Guardar la foto junto a cada movimiento.</span></label>
   <div class="dosb"><button type="button" id="bcats"></button><button type="button" id="bcob"></button><button type="button" id="btope2"></button><button type="button" id="bpin"></button></div>
   <button type="button" id="bhue" style="display:flex;align-items:center;justify-content:center;gap:8px" hidden></button>
+  <details id="scom"><summary>Comisión de pago móvil</summary><div style="display:grid;gap:12px"><p class="soft">La fija el BCV y es el tope para todos los bancos. También vale para transferencias a otros bancos. Cámbiala si sube, o si tu banco cobra menos.</p><div class="two"><label>Porcentaje<input id="scp" inputmode="decimal" autocomplete="off"></label><label>Mínimo en bolívares<input id="scm" inputmode="decimal" autocomplete="off"></label></div></div></details>
   <details id="cop"><summary>Copia de seguridad</summary><div style="display:grid;gap:12px"><p id="abst" class="note"></p><button type="button" id="bauto" style="justify-self:start"></button><p id="gdn" class="note" hidden></p><div id="gdb" style="display:flex;gap:10px;flex-wrap:wrap" hidden></div><p class="soft"><span id="abtx">Tus movimientos están solo en este dispositivo: si borras los datos del navegador, se pierden. La web no puede respaldar sola, así que guarda una copia de vez en cuando.</span> Para pasar los datos entre la app de Android y la web, guarda la copia en una y restáurala en la otra: reemplaza lo que haya. Cualquiera que abra la copia podrá leerla. La copia a mano no incluye las fotos.</p><div class="two"><button type="button" id="bcopia">Guardar copia</button><button type="button" id="brest">Restaurar copia</button></div><button type="button" id="benv" hidden>Enviar copia a Google Drive</button><div id="absn" style="display:grid;gap:8px"></div><p class="soft"><a href="privacidad.html" style="color:var(--green)">Política de privacidad</a></p></div></details>
   <p id="serr" class="note bad" role="alert" hidden></p>
   <div class="btns"><button class="main">Guardar</button></div>
@@ -486,6 +489,11 @@ L.num=(s,tasa)=>{ // "1.234,56" -> 1234.56; en montos, un solo separador con 3 c
     if(t.split(ch).length===2&&(tasa&&!(ch==='.'&&t.length-k-1===3&&k<3)||t.length-k-1!==3||/^0+$/.test(t.slice(0,k))))d=k}
   const n=d<0?+L.dig(t):+(L.dig(t.slice(0,d))+'.'+L.dig(t.slice(d+1)));
   return isFinite(n)?n:null};
+// comisión de pago móvil entre personas y de transferencias a otros bancos: la paga quien envía. La fija el BCV para todos los bancos: hasta 0,30 %, mínimo Bs 14 desde el 07/08/2026 (antes Bs 2)
+L.COM={p:.3,m:14};
+L.comi=(n,date,c)=>L.r2(Math.max(n*(c||L.COM).p/100,!c&&date&&date<'2026-08-07'?2:(c||L.COM).m));
+// ¿el comprobante es de un pago que cobra esa comisión? Si ya la trae escrita, vale esa
+L.conCom=(r,a)=>{if(r.aviso==='compra'||r.comisionTexto)return'';if(r.via!=='transf')return r.via||'';const o=L.bank(r.receptor?.banco);return o&&a&&o!==L.bank(a.name)?'otros':''};
 L.banks=[['binance',/binance/],['0102',/banco de venezuela|\bbdv\b|banvenez|\b0102\b|pagomovilbdv/],['0191',/nacional de credito|\bbnc\b|\b0191\b/],['0134',/banesco|\b0134\b/],['0105',/mercantil|\b0105\b/],['0108',/provincial|bbva|\b0108\b/],['0172',/bancamiga|\b0172\b/],['0114',/bancaribe|\b0114\b/],['0174',/banplus|\b0174\b/],['0163',/tesoro|\b0163\b/],['0104',/venezolano de credito|\b0104\b/]];
 L.bank=s=>{const n=L.norm(s);return n?(L.banks.find(b=>b[1].test(n))?.[0]||n):''};
 L.side=(x,cfg)=>{ // ¿esta parte del comprobante soy yo?
@@ -672,7 +680,8 @@ L.leer=(txt,fac)=>{
   const free=N.filter((x,i)=>(!LAB.test(x)||/^banco (?:de venezuela|nacional de credito|del tesoro)/.test(x))&&!(i&&/^\W*(?:banco|entidad)(?:\s+(?:de\s+)?(?:destino|receptor|emisor|origen|(?:del )?beneficiario))?\W*$/.test(N[i-1]))).join('\n');
   const app=L.banks.map(b=>[free.search(b[1]),b[0]]).filter(b=>b[0]>=0).sort((a,b)=>a[0]-b[0])[0]?.[1]||(best?.cur==='USDT'?'binance':'');
   const conc=rows.length>2?val(/^\W*(?:concepto|descripcion|motivo|nota)\b(?: del pago)?/):/concepto\W+(.{2,60})/i.exec(txt)?.[1]||'';
-  return{hora:L.hora(rows),p2p:L.p2p(N),esComprobante:!!(best||ref),montoTexto:best?.v||'',moneda:best?.cur||'VES',monto:best?(best.cur==='USDT'?L.numU(best.v):L.num(best.v)):null,comisionTexto:feeT,fecha,referencia:ref,concepto:conc,aviso,banco:app,emisor:E,receptor:R}};
+  const via=/\bp2c\b|\bc2p\b|\ba comercios?\b/.test(all)?'':/pago ?movil|\btpago\b/.test(all)?'movil':/a otros bancos|credito inmediato/.test(all)?'otros':/transfer/.test(all)?'transf':'';
+  return{via,hora:L.hora(rows),p2p:L.p2p(N),esComprobante:!!(best||ref),montoTexto:best?.v||'',moneda:best?.cur||'VES',monto:best?(best.cur==='USDT'?L.numU(best.v):L.num(best.v)):null,comisionTexto:feeT,fecha,referencia:ref,concepto:conc,aviso,banco:app,emisor:E,receptor:R}};
 </script>
 <script>
 /* Versión web instalable: datos en este dispositivo, lectura de fotos y tasas desde el navegador */
@@ -900,7 +909,7 @@ const drawTels=()=>{$('stels').innerHTML=telDraft.map((t,i)=>`<label>${telDraft.
 $('stadd').onclick=()=>{grabTels();telDraft.push('');drawTels();$('st'+(telDraft.length-1)).focus()};
 $('stels').onclick=e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();grabTels();telDraft.splice(+b.dataset.t,1);drawTels()}};
 const drawAccs=()=>{$('saccs').innerHTML=draft.map(accRow).join('');skinAll()};
-function openSet(d){const c=cfg||base();draft=d?.draft||c.accs.filter(a=>!a.tc).map(a=>({...a}));$('snombre').value=d?.n??c.name;telDraft=c.tels.length?[...c.tels]:[''];drawTels();$('bcats').parentElement.hidden=!cfg;err('serr','');$('sinfo').hidden=!later;drawAccs();$('sfoto').checked=cfg?.fotos!==false;$('sfoto').closest('label').hidden=!cfg;pinDraw();open('dset')}
+function openSet(d){const c=cfg||base();draft=d?.draft||c.accs.filter(a=>!a.tc).map(a=>({...a}));$('snombre').value=d?.n??c.name;telDraft=c.tels.length?[...c.tels]:[''];drawTels();$('bcats').parentElement.hidden=!cfg;err('serr','');{const k=c.com||L.COM;$('scp').value=nr.format(k.p);$('scm').value=f(k.m)}$('sinfo').hidden=!later;drawAccs();$('sfoto').checked=cfg?.fotos!==false;$('sfoto').closest('label').hidden=!cfg;pinDraw();open('dset')}
 $('bset').onclick=$('bset2').onclick=()=>openSet();
 $('sadd').onclick=()=>{grab();draft.push({id:nid(),name:'',cur:'VES',last4:'',base:0});drawAccs();$('an'+(draft.length-1)).focus()};
 $('saccs').onclick=e=>{const x=e.target.dataset.x;if(x!=null){grab();draft.splice(+x,1);drawAccs()}};
@@ -909,7 +918,8 @@ $('fset').onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{grab();
   if(draft.some(a=>a.last4&&a.last4.length<4))return err('serr','Escribe los 4 últimos dígitos, o deja el campo vacío.');
   const tels=[...new Map(grabTels().map(t=>t.trim()).filter(Boolean).map(t=>[L.dig(t).slice(-10),t])).values()];
   if(tels.some(t=>L.dig(t).length<10))return err('serr','Escribe el teléfono completo, por ejemplo 0412 555 0000.');
-  const now=Date.now();try{await saveCfg({...(cfg||base()),name:$('snombre').value.trim(),tels,accs:[...draft.map(a=>a.baseAt?a:{...a,baseAt:now,baseDate:today()}),...(cfg?.accs.filter(a=>a.tc)||[])]});$('dset').close();toast('Datos guardados.');if(later){const g=later;later=null;g()}}catch(x){err('serr',why(x))}})};
+  const cp=L.num($('scp').value,true),cm=L.num($('scm').value);if(cp==null||cp>10||cm==null)return err('serr','Revisa la comisión de pago móvil. Por ejemplo: 0,30 y 14,00.');
+  const now=Date.now();try{await saveCfg({...(cfg||base()),com:cp===L.COM.p&&cm===L.COM.m?undefined:{p:cp,m:cm},name:$('snombre').value.trim(),tels,accs:[...draft.map(a=>a.baseAt?a:{...a,baseAt:now,baseDate:today()}),...(cfg?.accs.filter(a=>a.tc)||[])]});$('dset').close();toast('Datos guardados.');if(later){const g=later;later=null;g()}}catch(x){err('serr',why(x))}})};
 
 /* ---------- saldo y tasa ---------- */
 $('accs').onclick=e=>{const b=e.target.closest('[data-a]');if(b)openWal(b.dataset.a)};
@@ -920,17 +930,25 @@ const openRate=()=>{$('ltasa').textContent='Bolívares por 1 '+(ck==='bcv'?'dól
 $('frate').onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{const n=L.num($('tasa').value,true);if(!n)return err('terr','Escribe la tasa, por ejemplo 250,50.');try{const o=tasas;tasas={...tasas,[ck]:{v:n,at:Date.now(),man:1}};try{persist(cfg,movs)}catch(x){tasas=o;throw x}$('drate').close();calcRun();render(true)}catch(x){err('terr',why(x))}})};
 
 /* ---------- revisar y guardar ---------- */
+let comOn=false,comVa=false;
+const comTx=()=>{const c=cfg.com||L.COM;return`${nr.format(c.p).replace(/,00$/,'')} % del monto, mínimo ${money(c.m,'VES')}`};
+// com(): si la casilla está marcada, la comisión sigue al monto, a la fecha y a la cuenta
+function com(){const t=tipo(),a=acc($('racc').value),ok=!!a&&a.cur==='VES'&&!a.tc&&!esCash(a)&&(t==='gasto'||t==='transferencia'),n=L.num($('rmonto').value);$('wcom').hidden=!ok;$('rcom').checked=comOn;
+  if(comOn&&ok){$('rfee').value=n?f(L.comi(n,$('rfecha').value,cfg.com)):'';comVa=true}else if(comVa){$('rfee').value='';comVa=false}
+  const v=t==='ingreso'?0:L.num($('rfee').value)||0;$('lfee').hidden=!(v&&n&&a);if(v&&n&&a)$('lfee').textContent=`Más ${money(v,a.cur)} de comisión. Sale ${money(L.r2(n+v),a.cur)}.`}
+$('rcom').onchange=e=>{comOn=e.target.checked;com()};
+$('rfee').addEventListener('input',()=>{comOn=comVa=false;com()});
 const tipo=()=>document.querySelector('[name=tipo]:checked')?.value||'';
 function sync(){const t=tipo(),a=acc($('racc').value),b=acc($('racc2').value),tr=t==='transferencia';
   $('wacc2').hidden=!tr;$('wfecha').style.gridColumn=tr?'1/-1':'';linkUi();$('wlink').hidden=tr||$('rlink').options.length<2;$('wfee').hidden=t==='ingreso';$('lacc').textContent=tr?'Desde':t==='ingreso'?'Entró a':t?'Salió de':'Cuenta';$('lquien').textContent=t==='ingreso'?'De quién':'A quién';
-  $('lmonto').textContent='Monto en '+CUR[a?.cur||'VES'];$('wmonto2').hidden=!(tr&&a&&b&&a.cur!==b.cur);$('lmonto2').textContent='Monto que llegó, en '+CUR[b?.cur||'VES'];$('lrate').textContent='Tasa del día (Bs por '+(a?.cur==='USDT'?'USDT':'$')+')';forced='';$('rsave').textContent='Guardar'}
+  $('lmonto').textContent='Monto en '+CUR[a?.cur||'VES'];$('wmonto2').hidden=!(tr&&a&&b&&a.cur!==b.cur);$('lmonto2').textContent='Monto que llegó, en '+CUR[b?.cur||'VES'];$('lrate').textContent='Tasa del día (Bs por '+(a?.cur==='USDT'?'USDT':'$')+')';forced='';$('rsave').textContent='Guardar';com()}
 function openRev(m,notes=[],isEdit=false){
   edit={id:m.id||nid(),at:m.at||0,isEdit,fac:!!m.fac&&m.tipo!=='transferencia',items:(m.items||[]).map(x=>({...x})),conFoto:!!m.foto,foto:null};
   edit.ha=!m.hora&&!isEdit&&!notes.length;$('rhora').value=m.hora||(edit.ha?ahora():'');drawIt();drawFoto();
   const op='<option value="">Elige…</option>'+cfg.accs.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');$('racc').innerHTML=op;$('racc2').innerHTML=op;
   document.querySelectorAll('[name=tipo]').forEach(x=>x.checked=x.value===m.tipo);
   $('racc').value=acc(m.acc)?m.acc:'';$('racc2').value=acc(m.acc2)?m.acc2:'';
-  $('rmonto').value=m.amt?f(m.amt):'';$('rmonto2').value=m.amt2?f(m.amt2):'';$('rfee').value=m.fee?f(m.fee):'';$('rfecha').value=m.date||today();$('rquien').value=m.who||'';$('rconc').value=m.conc||'';$('rref').value=m.ref||'';
+  $('rmonto').value=m.amt?f(m.amt):'';$('rmonto2').value=m.amt2?f(m.amt2):'';$('rfee').value=m.fee?f(m.fee):'';$('rfecha').value=m.date||today();comVa=false;comOn=!!m.com||isEdit&&!!m.fee&&acc(m.acc)?.cur==='VES'&&m.fee===L.comi(m.amt,m.date,cfg.com);$('rquien').value=m.who||'';$('rconc').value=m.conc||'';$('rref').value=m.ref||'';
   edit.cobro=m.link?.p==='cobro'?m.link:null;wantN=null;rateAuto=!isEdit;if(isEdit)$('rtasa').value=m.rate?nr.format(m.rate):'';else setRate();
   fillCats(m.cat);fillLink(m.link);sync();incAuto=!isEdit;$('rinc').checked=!!m.inc;autoInc();
   $('rnotes').innerHTML=notes.filter(Boolean).map(n=>`<p class="note ${n.bad?'bad':''}">${esc(n.t)}</p>`).join('');
@@ -939,8 +957,8 @@ let incAuto=true,rateAuto=true;
 const setRate=()=>{if(!rateAuto)return;const v=rateFor(acc($('racc').value)?.cur||'VES',$('rfecha').value);$('rtasa').value=v?nr.format(v):''};$('rtasa').addEventListener('input',()=>rateAuto=false);
 const autoInc=()=>{if(!incAuto)return;const a=acc($('racc').value);$('rinc').checked=!!(a?.baseDate&&$('rfecha').value&&$('rfecha').value<a.baseDate)};
 document.querySelectorAll('[name=tipo]').forEach(x=>x.onchange=()=>{fillCats('');fillLink();sync()});
-$('rmonto').addEventListener('input',()=>wantN=null);
-$('racc').onchange=()=>{sync();autoInc();setRate();const a=acc($('racc').value);if(wantN&&a){const w=wantN,v=a.cur===w.cur||a.cur!=='VES'&&w.cur!=='VES'?w.n:a.cur==='VES'?bsOf(w.n,w.k||w.cur):R(a.cur)?w.n/R(a.cur):null;if(v){$('rmonto').value=f(L.r2(v))}}};$('racc2').onchange=sync;$('rfecha').onchange=()=>{autoInc();setRate();if(edit.ha)$('rhora').value=$('rfecha').value===today()?ahora():''};$('rhora').addEventListener('input',()=>edit.ha=false);$('rinc').onchange=()=>incAuto=false;
+$('rmonto').addEventListener('input',()=>{wantN=null;com()});
+$('racc').onchange=()=>{sync();autoInc();setRate();const a=acc($('racc').value);if(wantN&&a){const w=wantN,v=a.cur===w.cur||a.cur!=='VES'&&w.cur!=='VES'?w.n:a.cur==='VES'?bsOf(w.n,w.k||w.cur):R(a.cur)?w.n/R(a.cur):null;if(v){$('rmonto').value=f(L.r2(v));com()}}};$('racc2').onchange=sync;$('rfecha').onchange=()=>{autoInc();setRate();com();if(edit.ha)$('rhora').value=$('rfecha').value===today()?ahora():''};$('rhora').addEventListener('input',()=>edit.ha=false);$('rinc').onchange=()=>incAuto=false;
 for(const i of['rmonto','rref'])$(i).addEventListener('input',()=>{forced='';$('rsave').textContent='Guardar'});
 $('frev').onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{
   const t=tipo(),amt=L.num($('rmonto').value),a=$('racc').value,b=$('racc2').value,date=L.iso($('rfecha').value);
@@ -1369,7 +1387,7 @@ function revP2p(r,notes){
   notes.push({t:`${p.compra?'Compraste':'Vendiste'} ${money(p.usdt,'USDT')} por ${money(p.bs,'VES')}. Pasa entre tus cuentas: no cuenta como gasto ni ingreso.`});
   if(!bk)notes.push({t:p.compra?'Elige desde qué banco pagaste.':'Elige a qué banco te llegó el dinero.',bad:1});if(!bi)notes.push({t:'No tienes una cuenta en USDT. Agrégala en tus datos.',bad:1});
   if(!date||fut)notes.push({t:'No vi una fecha válida. Puse la de hoy: cámbiala si hace falta.',bad:1});
-  openRev({hora:r.hora,tipo:'transferencia',acc:(p.compra?bk:bi)?.id,acc2:(p.compra?bi:bk)?.id,amt:p.compra?p.bs:p.usdt,amt2:p.compra?p.usdt:p.bs,date:fut?'':date,ref:String(r.referencia||''),conc:p.compra?'Compra de USDT':'Venta de USDT',fee:0},notes)}
+  openRev({hora:r.hora,tipo:'transferencia',acc:(p.compra?bk:bi)?.id,acc2:(p.compra?bi:bk)?.id,amt:p.compra?p.bs:p.usdt,amt2:p.compra?p.usdt:p.bs,date:fut?'':date,ref:String(r.referencia||''),conc:p.compra?'Compra de USDT':'Venta de USDT',fee:0,com:p.compra&&r.via==='movil'},notes)}
 function review(r,notes){
   if(r.factura)return revFac(r,notes);if(r.p2p)return revP2p(r,notes);
   const S=x=>typeof x==='string'||typeof x==='number'?String(x).trim():'',P=x=>({nombre:S(x?.nombre),telefono:S(x?.telefono),cuenta:S(x?.cuenta),banco:S(x?.banco)});
@@ -1381,10 +1399,11 @@ function review(r,notes){
   if(!amt)notes.push({t:'No encontré el monto. Escríbelo.',bad:1});
   if(mix)notes.push({t:`El comprobante está en ${CUR[rc]} (${money(amt||0,rc)}) y la cuenta es en ${CUR[a.cur]}. Escribe el monto en la moneda de la cuenta.`,bad:1});
   if(!date||fut)notes.push({t:'No vi una fecha válida. Puse la de hoy: cámbiala si hace falta.',bad:1});
+  const cv=L.conCom({...r,receptor:q.receptor},a);if(cv&&!mix&&a?.cur==='VES'&&d.tipo!=='ingreso')notes.push({t:`Sumé la comisión ${cv==='movil'?'del pago móvil':'de la transferencia a otro banco'}: ${comTx()}. Si tu banco te cobró otra cosa, cámbiala.`});
   if(d.tipo==='ingreso')notes.push({t:'Confirma en tu banco que el dinero llegó. Una captura no lo garantiza.'});
   if(d.tipo&&!d.acc)notes.push({t:'No supe de cuál de tus cuentas es. Elígela.',bad:1});
   const gs=!mix&&a&&amt&&guess(d.tipo,amt,a.cur,who);if(gs)notes.push({t:`Parece el pago de ${gs.t}: ${gs.s.replace(/^.* · /,'')} (${money(gs.amt,gs.cur)}). Lo marcaré como pagado al guardar.`});
-  openRev({hora:S(r.hora),tipo:d.tipo,acc:d.acc,acc2:d.acc2,amt:mix?null:amt,date:fut?'':date,ref:S(r.referencia),conc:S(r.concepto),who,cat:prev?.cat||L.cat([who,S(r.concepto)].join(' '),d.tipo==='ingreso'?cfg.ci:cfg.cg),fee:L.num(S(r.comisionTexto))||0,link:gs?{p:gs.p.id,i:gs.i}:undefined},notes)}
+  openRev({hora:S(r.hora),tipo:d.tipo,acc:d.acc,acc2:d.acc2,amt:mix?null:amt,date:fut?'':date,ref:S(r.referencia),conc:S(r.concepto),who,cat:prev?.cat||L.cat([who,S(r.concepto)].join(' '),d.tipo==='ingreso'?cfg.ci:cfg.cg),fee:L.num(S(r.comisionTexto))||0,com:!!cv&&!mix,link:gs?{p:gs.p.id,i:gs.i}:undefined},notes)}
 function next(){const x=queue.shift();if(!x){qn=qi=0;return}qi++;read(null,x)}
 $('rcancel').onclick=()=>{stop();$('dread').close()};$('dread').addEventListener('cancel',stop);
 $('fab').onclick=()=>open('dadd');$('dadd').onclick=e=>{if(e.target===$('dadd')||e.target.className==='o')$('dadd').close()};
@@ -1471,7 +1490,7 @@ const aparta=async s=>{const n=L.num($('map').value),m=mact;if(!n)return err('ma
 $('fap').onsubmit=e=>{e.preventDefault();busy(e.target,()=>aparta(1))};$('msac').onclick=()=>aparta(-1);$('medit').onclick=()=>{const m=mact;$('dmet').close();openMetF(m)};
 $('mdel').onclick=async()=>{const o=metas(),id=mact.id;try{await saveCfg({...cfg,metas:o.filter(x=>x.id!==id)});$('dmet').close();toast('Meta borrada. Tu dinero sigue en tus cuentas.',()=>saveCfg({...cfg,metas:o}))}catch(x){err('maperr',why(x))}};
 // datos que vienen de una copia
-function limpia(c){const N=Number.isFinite,T=x=>typeof x==='string';c.accs=c.accs.map(a=>'rev'in a?{...a,rev:+a.rev||0}:a);c.favs=(Array.isArray(c.favs)?c.favs:[]).filter(x=>x&&T(x.id)&&T(x.n)&&N(x.amt)&&x.amt>0&&CUR[x.cur]&&T(x.acc)).slice(0,12).map(x=>({...x,cat:T(x.cat)?x.cat:'Otros'}));c.lista=(Array.isArray(c.lista)?c.lista:[]).filter(x=>x&&T(x.id)&&T(x.n)).map(x=>({id:x.id,n:x.n,q:N(x.q)&&x.q>0?x.q:1,ok:!!x.ok,...(N(x.p)&&x.p>0&&CUR[x.c]?{p:x.p,c:x.c}:{})}));c.topes=Object.fromEntries(Object.entries(c.topes&&typeof c.topes==='object'?c.topes:{}).filter(([,v])=>N(v)&&v>0));c.metas=(Array.isArray(c.metas)?c.metas:[]).filter(m=>m&&T(m.id)&&T(m.name)&&N(m.goal)&&m.goal>0&&CUR[m.cur]).map(m=>({...m,due:L.iso(m.due)||'',mov:(Array.isArray(m.mov)?m.mov:[]).filter(x=>N(x?.amt)&&L.iso(x.date))}))}
+function limpia(c){const N=Number.isFinite,T=x=>typeof x==='string';if(!(c.com&&N(c.com.p)&&c.com.p>=0&&c.com.p<=10&&N(c.com.m)&&c.com.m>=0))delete c.com;c.accs=c.accs.map(a=>'rev'in a?{...a,rev:+a.rev||0}:a);c.favs=(Array.isArray(c.favs)?c.favs:[]).filter(x=>x&&T(x.id)&&T(x.n)&&N(x.amt)&&x.amt>0&&CUR[x.cur]&&T(x.acc)).slice(0,12).map(x=>({...x,cat:T(x.cat)?x.cat:'Otros'}));c.lista=(Array.isArray(c.lista)?c.lista:[]).filter(x=>x&&T(x.id)&&T(x.n)).map(x=>({id:x.id,n:x.n,q:N(x.q)&&x.q>0?x.q:1,ok:!!x.ok,...(N(x.p)&&x.p>0&&CUR[x.c]?{p:x.p,c:x.c}:{})}));c.topes=Object.fromEntries(Object.entries(c.topes&&typeof c.topes==='object'?c.topes:{}).filter(([,v])=>N(v)&&v>0));c.metas=(Array.isArray(c.metas)?c.metas:[]).filter(m=>m&&T(m.id)&&T(m.name)&&N(m.goal)&&m.goal>0&&CUR[m.cur]).map(m=>({...m,due:L.iso(m.due)||'',mov:(Array.isArray(m.mov)?m.mov:[]).filter(x=>N(x?.amt)&&L.iso(x.date))}))}
 /* ---------- hora y productos ---------- */
 const horaDe=()=>/^\d\d:\d\d$/.test($('rhora').value)?{hora:$('rhora').value,...(edit.ha?{ha:1}:{})}:{};
 function drawIt(){const l=edit.items;$('witems').hidden=!l.length;$('itsum').textContent=`Productos de la factura (${l.length})`;$('itl').innerHTML='<p class="soft">Precio de cada unidad. Corrige lo que se haya leído mal.</p>'+l.map((x,i)=>`<div class="it"><input data-in="${i}" value="${esc(x.n)}" autocomplete="off" aria-label="Producto ${i+1}"><input data-ip="${i}" value="${f(x.p)}" inputmode="decimal" autocomplete="off" aria-label="Precio de ${esc(x.n)}"><button type="button" class="ic del" data-ix="${i}" aria-label="Quitar ${esc(x.n)}">${ico('x')}</button></div>`).join('')}
