@@ -12,7 +12,21 @@ App web para llevar gastos, ingresos y saldos en bolívares, dólares y USDT. In
 
 ## Datos
 
-Los movimientos se guardan solo en el dispositivo. La app se conecta a internet para descargar sus archivos y consultar las tasas. Las fotos de comprobantes se leen en el dispositivo y no se envían a ningún servidor.
+Los movimientos se guardan solo en el dispositivo. La app se conecta a internet para descargar sus archivos y consultar las tasas. Las fotos de comprobantes y facturas se leen en el dispositivo y no se envían a ningún servidor.
+
+## Respaldo en Google Drive
+
+En **Copia de seguridad** se puede enviar la copia a Drive desde el menú de compartir del teléfono.
+
+El botón **Entrar con Google** (respaldo mientras se usa la app y recuperación en otro teléfono) aparece al poner un ID de cliente de Google en la constante `GID` de `index.html`. El ID es público; no se usa ninguna clave secreta. Se crea en Google Cloud como cliente de tipo *Aplicación web*, con la API de Google Drive habilitada, y estos valores:
+
+- Origen autorizado: `https://edgardocrps.github.io`
+- URI de redireccionamiento: `https://edgardocrps.github.io/saldia/`
+- Permiso: `https://www.googleapis.com/auth/drive.file` (solo los archivos que crea la app)
+
+## Pruebas
+
+`node pruebas/lector.mjs` revisa la lectura de comprobantes y facturas con textos inventados.
 
 ## Créditos
 
