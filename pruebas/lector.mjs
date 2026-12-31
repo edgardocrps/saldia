@@ -93,8 +93,8 @@ it('compara la lista con lo anotado, uno con uno', () => {
 })
 it('comisión del BCV: 0,30 % con mínimo', () => { const c = L.comi; assert.deepEqual([c(21557.74, '2026-12-31'), c(1250, '2026-12-31'), c(4666.67, '2026-12-31'), c(5000, '2026-12-31'), c(1250, '2026-08-01'), c(100, '2026-08-01'), c(1000, '2026-12-31', { p: 1, m: 5 })], [64.67, 14, 14, 15, 3.75, 2, 10]) })
 it('qué comprobantes cobran comisión', () => {
-  const v = t => { const r = lee(t); return L.conCom(r, cfg.accs.find(a => a.id === r.acc)) }, TR = b => `BNC\nTransferencia exitosa\nMonto: Bs. 5.000,00\nFecha: 28/12/2026\nReferencia: 123456789\nBanco destino: ${b}`
-  assert.deepEqual([v(BDV), v(TR('0134 - BANESCO')), v(TR('BNC')), v(TR('BNC') + '\nComisión: Bs. 9,00'), v(BDV.replace('operación', 'pago a comercio')), v('Compra en punto de venta\nBanesco\nMonto: Bs. 500,00\nFecha: 28/12/2026')], ['movil', 'otros', '', '', '', ''])
+  const v = t => { const r = lee(t); return L.pago({ ...r, banco: r.receptor.banco }, cfg.accs.find(a => a.id === r.acc)) }, TR = b => `BNC\nTransferencia exitosa\nMonto: Bs. 5.000,00\nFecha: 28/12/2026\nReferencia: 123456789\nBanco destino: ${b}`
+  assert.deepEqual([v(BDV), v(BDV.replace('0105 - MERCANTIL', '0102 - BANCO DE VENEZUELA')), v(TR('0134 - BANESCO')), v(TR('BNC')), v(TR('').replace('Banco destino: ', '')), v(TR('BNC') + '\nComisión: Bs. 9,00'), v(BDV.replace('operación', 'pago a comercio')), v('Compra en punto de venta\nBanesco\nMonto: Bs. 500,00\nFecha: 28/12/2026')], ['movil', 'mismo', 'otros', 'libre', 'duda', '', '', ''])
 })
 const CAS = 'Tus pagos\nENE\n2 cuotas\n(O) Total a pagar este mes $34.02 v\n14 de enero\nTienda La Prueba\nC.A. $17.01 >\nCuota 1 de 2 Sumas 34\n28 de enero\nTienda La Prueba\nC.A. $17.01 >\nCuota 2 de 2 Sumas 34\nInicio Comprar QR Pagos Perfil'
 it('cuotas de Cashea', () => {
