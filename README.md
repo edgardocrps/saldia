@@ -33,6 +33,10 @@ El botón **Entrar con Google** (respaldo mientras se usa la app y recuperación
 - URI de redireccionamiento: `https://edgardocrps.github.io/saldia/`
 - Permiso: `https://www.googleapis.com/auth/drive.file` (solo los archivos que crea la app)
 
+## Versión
+
+El número se ve al final de **Mis datos**. En cada publicación se suben `VER` y `VERF` en `index.html`, y `V` en `sw.js`.
+
 ## Pruebas
 
 `node pruebas/lector.mjs` revisa la lectura de comprobantes y facturas con textos inventados.
