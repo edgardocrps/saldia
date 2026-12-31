@@ -25,24 +25,25 @@ p,ul{margin:8px 0}li{margin:6px 0}a{color:var(--green)}.s{color:var(--soft)}
 <p>Saldia sirve para llevar tus gastos, ingresos y saldos. No tiene un servidor propio: quien la desarrolla no recibe ni puede ver tus datos.</p>
 
 <h2>Qué datos guarda y dónde</h2>
-<p>Lo que anotas (nombre, teléfonos, cuentas, saldos y movimientos) se guarda solo en tu dispositivo. Las fotos de comprobantes y facturas se leen en el dispositivo, no se envían y no se conservan.</p>
+<p>Lo que anotas (nombre, teléfonos, cuentas, saldos y movimientos) se guarda solo en tu dispositivo. Las fotos de comprobantes y facturas se leen y se guardan en el dispositivo, y puedes apagar que se guarden. Solo salen de él si conectas Google Drive, como se explica abajo.</p>
+<p>Si activas el bloqueo, en el dispositivo se guarda una comprobación del PIN, no el PIN. El bloqueo tapa la app; no cifra los datos. La huella la comprueba el teléfono: Saldia no la recibe.</p>
 
 <h2>Google Drive, si decides usarlo</h2>
 <p>Conectar tu cuenta de Google es opcional. Si lo haces, Saldia:</p>
 <ul>
-<li>Guarda en tu Drive el archivo <b>respaldo-saldia.json</b>, con tus datos de Saldia, y lo lee para recuperarlos. El permiso que pide solo le deja ver los archivos que la app crea o abre, no el resto de tu Drive.</li>
+<li>Guarda en tu Drive el archivo <b>respaldo-saldia.json</b>, con tus datos de Saldia, y una carpeta <b>Saldia fotos</b> con las fotos guardadas, y los lee para recuperarlos. El permiso que pide solo le deja ver los archivos que la app crea o abre, no el resto de tu Drive.</li>
 <li>Lee tu correo para mostrarte qué cuenta está conectada.</li>
 <li>Guarda en tu dispositivo ese correo y el permiso temporal de Google, que dura cerca de una hora. Nunca ve tu contraseña.</li>
 </ul>
-<p>El archivo va directamente de tu dispositivo a tu Drive. Los datos obtenidos de Google se usan solo para el respaldo: no se venden, no se comparten con terceros y no se usan para publicidad. El uso y la transferencia de la información recibida de las API de Google cumplen la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Datos del Usuario de los Servicios de las API de Google</a>, incluidos los requisitos de uso limitado.</p>
+<p>Los archivos van directamente de tu dispositivo a tu Drive. Los datos obtenidos de Google se usan solo para el respaldo: no se venden, no se comparten con terceros y no se usan para publicidad. El uso y la transferencia de la información recibida de las API de Google cumplen la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Datos del Usuario de los Servicios de las API de Google</a>, incluidos los requisitos de uso limitado.</p>
 
 <h2>Otros servicios</h2>
-<p>Para mostrar las tasas, la app consulta DolarApi, BCV Today y CriptoYa. La página está alojada en GitHub Pages. Como en cualquier visita a internet, esos servicios pueden ver tu dirección IP, pero Saldia no les envía tus movimientos. No hay publicidad ni herramientas de seguimiento.</p>
+<p>Para mostrar las tasas, la app consulta DolarApi, BCV Today y CriptoYa. La página está alojada en GitHub Pages. Como en cualquier visita a internet, esos servicios pueden ver tu dirección IP, pero Saldia no les envía tus movimientos. Si tocas "Recordármelo en Google Calendar", se abre Google Calendar con el nombre, el monto y la fecha de ese pago. No hay publicidad ni herramientas de seguimiento.</p>
 
 <h2>Cómo borrar tus datos</h2>
 <ul>
 <li><b>En el dispositivo:</b> borra los datos del sitio o desinstala la app eligiendo borrar también sus datos.</li>
-<li><b>En Drive:</b> borra el archivo respaldo-saldia.json y vacía la papelera.</li>
+<li><b>En Drive:</b> borra el archivo respaldo-saldia.json y la carpeta Saldia fotos, y vacía la papelera.</li>
 <li><b>El permiso de Google:</b> quítalo en <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
 </ul>
 

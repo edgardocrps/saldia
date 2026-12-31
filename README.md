@@ -1,6 +1,6 @@
 # Saldia
 
-App web para llevar gastos, ingresos y saldos en bolívares, dólares y USDT. Incluye tarjetas de crédito, gastos mensuales, compras a cuotas, préstamos, días de cobro, división de cuentas entre amigos y una calculadora con las tasas BCV y USDT.
+App web para llevar gastos, ingresos y saldos en bolívares, dólares y USDT. Incluye tarjetas de crédito, gastos mensuales, compras a cuotas, préstamos, días de cobro, topes por categoría, metas de ahorro, precios de tus compras, división de cuentas entre amigos y una calculadora con las tasas BCV y USDT.
 
 **Abrir:** https://edgardocrps.github.io/saldia/
 
@@ -12,7 +12,9 @@ App web para llevar gastos, ingresos y saldos en bolívares, dólares y USDT. In
 
 ## Datos
 
-Los movimientos se guardan solo en el dispositivo. La app se conecta a internet para descargar sus archivos y consultar las tasas. Las fotos de comprobantes y facturas se leen en el dispositivo y no se envían a ningún servidor.
+Los movimientos se guardan solo en el dispositivo. La app se conecta a internet para descargar sus archivos y consultar las tasas. Las fotos de comprobantes y facturas se leen en el dispositivo y se guardan ahí con su movimiento (IndexedDB). Solo salen de él si se conecta Google Drive: van a la carpeta **Saldia fotos**. La copia a mano no las incluye.
+
+El PIN y la huella tapan la app en ese dispositivo; no cifran los datos.
 
 ## Respaldo en Google Drive
 

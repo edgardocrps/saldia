@@ -55,4 +55,20 @@ it('factura y pago de la misma compra', () => { assert.equal(L.dup(fac, [pago])?
 it('dos pagos iguales con otra referencia no son repetidos', () => assert.ok(!L.dup({ ...pago, id: 'c', ref: '554433' }, [pago])))
 it('endereza renglones de una foto torcida', () => { const g = 5 * Math.PI / 180, q = (t, x, y, w) => { const c = [[x, y], [x + w, y], [x, y + 20], [x + w, y + 20]].map(([a, b]) => [a * Math.cos(g) - b * Math.sin(g), a * Math.sin(g) + b * Math.cos(g)]), X = c.map(p => p[0]), Y = c.map(p => p[1]); return [t, Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y), g] }
   assert.equal(L.reng(L.recta([q('HARINA', 0, 0, 120), q('290,00', 700, 0, 100), q('TOTAL', 0, 40, 100), q('1.450,00', 700, 40, 120)])), 'HARINA  290,00\nTOTAL  1.450,00') })
+it('hora del pago', () => {
+  const h = t => L.leer(t).hora
+  assert.equal(h('BanescoMóvil\nRecibo\nMonto Bs 5,00\nFecha 29/12/2026 02:15 PM'), '14:15')
+  assert.equal(h('9:41\nPagomóvilBDV\n1.250,00 Bs\nFecha: 28/12/2026\nHora: 08:05 a. m.'), '08:05')
+  assert.equal(h('Fecha y hora  30/12/2026 09:41:07'), '09:41'); assert.equal(h('12:30 a. m. fecha 30/12/2026'), '00:30')
+  assert.equal(h('Realizo un Pagomovil por Bs. 10,00 fecha 30-12-26 hora: 08:15'), '08:15')
+  assert.equal(h(BDV), ''); assert.equal(h('10:22\nPagomóvilBDV\n1.250,00 Bs\nFecha: 28/12/2026'), ''); assert.equal(h(FISCAL), '14:32')
+})
+it('productos de una factura', () => {
+  assert.deepEqual(L.leer(FISCAL).items, [{ n: 'Harina pan 1kg', q: 2, p: 145, c: 'VES' }])
+  assert.deepEqual(L.items('FACTURA 00012\nFECHA: 29-12-2026\nQUESO BLANCO (G) Bs 420,50\n0,350 x Bs 2.000,00\nJAMON PIERNA (G)  Bs 700,00\nPAN CANILLA x2 Bs 160,00\n000123 CAFE 500G 890,00\nSUBTOTAL Bs 2.170,50\nIVA Bs 100,00\nTOTAL Bs 2.270,50\nEFECTIVO Bs 3.000,00'),
+    [['Queso blanco', 1, 420.5], ['Jamon pierna', .35, 2000], ['Pan canilla', 2, 80], ['Cafe 500g', 1, 890]].map(([n, q, p]) => ({ n, q, p, c: 'VES' })))
+  assert.deepEqual(L.items('Arepera Doña Ana\n2 x $ 3,50\nArepa Reina $ 7,00\nTotal $ 7,00'), [{ n: 'Arepa Reina', q: 2, p: 3.5, c: 'USD' }])
+})
+it('mismo producto con otra letra, pero no con otro tamaño', () => { const p = L.prod; assert.ok(L.igual(p('HARINA PAN 1KG'), p('Harlna Pan 1kg'))); assert.ok(!L.igual(p('Harina Pan 1kg'), p('Harina Pan 2kg'))); assert.ok(!L.igual(p('Queso blanco'), p('Queso amarillo'))) })
+it('dos pagos iguales a distinta hora no son repetidos', () => { const a = { ...pago, ref: '', hora: '08:15' }, b = { ...a, id: 'z' }; assert.ok(L.dup(b, [a])); assert.ok(!L.dup({ ...b, hora: '19:00' }, [a])); assert.ok(L.dup({ ...b, hora: '19:00', ha: 1 }, [a])) })
 console.log(`${n - mal} de ${n} pruebas pasaron`); process.exit(mal ? 1 : 0)
