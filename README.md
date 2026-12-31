@@ -18,7 +18,7 @@ Los movimientos se guardan solo en el dispositivo. La app se conecta a internet 
 
 En **Copia de seguridad** se puede enviar la copia a Drive desde el menú de compartir del teléfono.
 
-El botón **Entrar con Google** (respaldo mientras se usa la app y recuperación en otro teléfono) aparece al poner un ID de cliente de Google en la constante `GID` de `index.html`. El ID es público; no se usa ninguna clave secreta. Se crea en Google Cloud como cliente de tipo *Aplicación web*, con la API de Google Drive habilitada, y estos valores:
+El botón **Entrar con Google** (respaldo mientras se usa la app y recuperación en otro teléfono) usa el ID de cliente de Google de la constante `GID` de `index.html`. El ID es público; no se usa ninguna clave secreta. Se creó en Google Cloud como cliente de tipo *Aplicación web*, con la API de Google Drive habilitada, y estos valores:
 
 - Origen autorizado: `https://edgardocrps.github.io`
 - URI de redireccionamiento: `https://edgardocrps.github.io/saldia/`

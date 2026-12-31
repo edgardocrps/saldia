@@ -1154,8 +1154,8 @@ $('walb').onclick=async e=>{const d=e.target.closest('[data-dis]');if(d){try{awa
 const drawDis=()=>{$('wdis').hidden=false;$('wdis').innerHTML=DIS.map((_,i)=>`<button type="button" data-dis="${i}" aria-label="Diseño ${i+1}" aria-pressed="${i===disOf(acc(wa))}">${fondo(acc(wa),i)}</button>`).join('')};
 $('wdisb').onclick=()=>$('wdis').hidden?drawDis():$('wdis').hidden=true;$('wadj').onclick=()=>{$('dwal').close();openAdj(wa)};
 /* ---------- respaldo en Google Drive (web) ---------- */
-// ID de cliente de Google (es público). Mientras esté vacío, la app solo ofrece enviar la copia a mano.
-const GID='';
+// ID de cliente de Google (es público). Si se deja vacío, la app solo ofrece enviar la copia a mano.
+const GID='584198881056-sr919foo1tfp4s1hmeo2ao5chsfkk6j1.apps.googleusercontent.com';
 const GA='https://www.googleapis.com/',GN='respaldo-saldia.json';let gd={},gBusy=null,gPick=null;
 try{gd=JSON.parse(localStorage.getItem('saldia:drive')||'{}')||{}}catch{}
 const gPut=o=>{gd={...gd,...o};try{localStorage.setItem('saldia:drive',JSON.stringify(gd))}catch{}},gCan=()=>!AB&&!!GID,gOn=()=>gCan()&&!!gd.on,gTok=()=>!!gd.tok&&gd.exp>Date.now()+3e4;
