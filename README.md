@@ -13,6 +13,7 @@ App web para llevar gastos, ingresos y saldos en bolívares, dólares y USDT. In
 ## Comparar con el banco
 
 - **Comisión de pago móvil:** Saldia ve en el comprobante si fue pago móvil o transferencia y entre qué bancos, y suma la comisión que toca (0,30 %, mínimo Bs 14, según la tarifa del BCV). Una transferencia dentro del mismo banco no la lleva. Si se quita la marca, lo recuerda para ese banco.
+- **Cierre de mes:** al empezar un mes muestra el resumen del anterior y pregunta si borra las fotos de sus comprobantes. Los movimientos no se tocan.
 - **Gastos compartidos:** en un gasto mensual se anota quiénes pagan su parte, cuánto y qué día. Saldia muestra quién pagó y quién debe.
 - **Cuotas de Cashea:** con una captura de la pantalla "Tus pagos", Saldia agrega cada compra a Pagos con sus fechas y montos.
 - **Lista de movimientos:** se sube una captura de los movimientos del banco, o se pega el texto del estado de cuenta. Saldia muestra cuáles faltan y los anota juntos.
